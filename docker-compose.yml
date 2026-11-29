@@ -41,7 +41,7 @@ services:
     container_name: wagering-keycloak
     command: start-dev
     ports:
-      - "8080:8080"
+      - "9080:8080"
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin

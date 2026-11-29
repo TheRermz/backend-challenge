@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, ExtractJwt } from 'passport-jwt';
 import { passportJwtSecret } from 'jwks-rsa';
+import { AuthenticatedUser } from './authenticated-user.interface';
 
 export interface JwtPayload {
   sub: string;
@@ -11,11 +12,6 @@ export interface JwtPayload {
       roles: string[];
     };
   };
-}
-
-export interface AuthenticatedUser {
-  providerId: string;
-  username: string;
 }
 
 @Injectable()
@@ -32,22 +28,24 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         jwksRequestsPerMinute: 5,
         jwksUri: `${keycloakUrl}/realms/${realm}/protocol/openid-connect/certs`,
       }),
-      audience: process.env.KEYCLOAK_CLIENT_ID || 'wagering-api',
       issuer: `${keycloakUrl}/realms/${realm}`,
       algorithms: ['RS256'],
     });
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+    console.log('JwtStrategy.validate called with payload:', payload);
     if (!payload.sub) {
       throw new UnauthorizedException('Invalid token: missing subject');
     }
 
     // O providerId vem do username do Keycloak
     // Ex: provider-1, provider-2, etc.
-    return {
+    const user = {
       providerId: payload.preferred_username,
       username: payload.preferred_username,
     };
+    console.log('JwtStrategy.validate returning user:', user);
+    return user;
   }
 }

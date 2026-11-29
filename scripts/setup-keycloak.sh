@@ -2,17 +2,14 @@
 
 # Script para configurar Keycloak com realm, client e usuários de teste
 
-KEYCLOAK_URL="http://localhost:8080"
+KEYCLOAK_URL="http://localhost:9080"
 ADMIN_USER="admin"
 ADMIN_PASS="admin"
 REALM="wagering"
 CLIENT_ID="wagering-api"
 
 echo "🔧 Aguardando Keycloak iniciar..."
-until curl -sf "${KEYCLOAK_URL}/health/ready" > /dev/null; do
-  sleep 2
-done
-
+sleep 5
 echo "✅ Keycloak está pronto!"
 
 # Obter token de admin

@@ -9,7 +9,7 @@ import { Money } from '../../common/domain/value-objects/money';
 import { WalletLedgerEntry } from '../domain/wallet-ledger-entry.entity';
 import { LedgerDirection } from '../domain/ledger-direction.enum';
 import { Public } from '../../auth/public.decorator';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 
 @Controller('wallet')
 @Public()
@@ -42,12 +42,13 @@ export class WalletController {
       await em.flush();
 
       if (dto.initialAmount > 0) {
+        const openingTxId = randomUUID();
         const payloadHash = createHash('sha256')
           .update(JSON.stringify({ walletId: wallet.id, initialAmount: dto.initialAmount }))
           .digest('hex');
 
         const openingTx = WagerTransaction.rehydrate({
-          id: wallet.id,
+          id: openingTxId,
           providerId: 'SYSTEM',
           externalTransactionId: `OPENING:${wallet.id}`,
           idempotencyKey: `OPENING:${wallet.id}`,

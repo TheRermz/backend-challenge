@@ -10,8 +10,8 @@ import { MikroOrmWalletRepository } from '../../wallet/infrastructure/mikro-orm-
 import { MikroOrmWalletLedgerEntryRepository } from '../../wallet/infrastructure/mikro-orm-wallet-ledger-entry.repository';
 import { MikroOrmOutboxMessageRepository } from '../../messaging/infrastructure/mikro-orm-outbox-message.repository';
 import { ProcessWagerTransactionUseCase } from '../application/process-wager-transaction.use-case';
-import { User } from '../../auth/user.decorator';
-import { AuthenticatedUser } from '../../auth/jwt.strategy';
+import { User } from '../../auth';
+import type { AuthenticatedUser } from '../../auth';
 import { createHash } from 'crypto';
 
 @Controller('wager')
