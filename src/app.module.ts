@@ -6,6 +6,7 @@ import { WalletModule } from './wallet/wallet.module';
 import { MessagingModule } from './messaging/messaging.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { HealthController } from './health/health.controller';
 import config from './mikro-orm.config';
 
 @Module({
@@ -16,6 +17,7 @@ import config from './mikro-orm.config';
     WalletModule,
     MessagingModule,
   ],
+  controllers: [HealthController],
   providers: [
     {
       provide: APP_GUARD,

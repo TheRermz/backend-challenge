@@ -1,4 +1,4 @@
-import { Controller, Post, Body, ConflictException, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, ConflictException, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { ProcessWagerDto, ProcessWagerResponseDto } from './dtos/process-wager.dto';
 import { WagerTransaction } from '../domain/wager-transaction.entity';
@@ -115,5 +115,71 @@ export class WageringController {
         failureCode: transaction.failureCode,
       };
     });
+  }
+
+  @Get('transactions/:transactionId')
+  async getTransaction(@Param('transactionId') transactionId: string) {
+    const transaction = await this.em.findOne(WagerTransaction, { id: transactionId });
+
+    if (!transaction) {
+      throw new NotFoundException('TRANSACTION_NOT_FOUND');
+    }
+
+    return {
+      id: transaction.id,
+      providerId: transaction.providerId,
+      externalTransactionId: transaction.externalTransactionId,
+      playerId: transaction.playerId,
+      walletId: transaction.walletId,
+      roundId: transaction.roundId,
+      gameId: transaction.gameId,
+      kind: transaction.kind,
+      money: transaction.money.toJSON(),
+      status: transaction.status,
+      referenceExternalTransactionId: transaction.referenceExternalTransactionId,
+      referenceTransactionId: transaction.referenceTransactionId,
+      failureCode: transaction.failureCode,
+      createdAt: transaction.createdAt.toISOString(),
+      processedAt: transaction.processedAt?.toISOString(),
+    };
+  }
+
+  @Get('providers/:providerId/transactions/:externalTransactionId')
+  async getTransactionByProviderAndExternalId(
+    @Param('providerId') providerId: string,
+    @Param('externalTransactionId') externalTransactionId: string,
+    @User() user: AuthenticatedUser,
+  ) {
+    // Provider isolation: só pode consultar suas próprias transações
+    if (user.providerId !== providerId) {
+      throw new ForbiddenException('Provider ID in request does not match authenticated provider');
+    }
+
+    const transaction = await this.em.findOne(WagerTransaction, {
+      providerId,
+      externalTransactionId,
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('TRANSACTION_NOT_FOUND');
+    }
+
+    return {
+      id: transaction.id,
+      providerId: transaction.providerId,
+      externalTransactionId: transaction.externalTransactionId,
+      playerId: transaction.playerId,
+      walletId: transaction.walletId,
+      roundId: transaction.roundId,
+      gameId: transaction.gameId,
+      kind: transaction.kind,
+      money: transaction.money.toJSON(),
+      status: transaction.status,
+      referenceExternalTransactionId: transaction.referenceExternalTransactionId,
+      referenceTransactionId: transaction.referenceTransactionId,
+      failureCode: transaction.failureCode,
+      createdAt: transaction.createdAt.toISOString(),
+      processedAt: transaction.processedAt?.toISOString(),
+    };
   }
 }

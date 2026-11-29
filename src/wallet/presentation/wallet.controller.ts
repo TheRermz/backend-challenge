@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Param, ConflictException, NotFoundException } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, Query, ConflictException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { OpenWalletDto, WalletResponseDto } from './dtos/open-wallet.dto';
 import { Wallet } from '../domain/wallet.entity';
@@ -87,6 +87,110 @@ export class WalletController {
         version: wallet.version,
       };
     });
+  }
+
+  @Get('by-id/:walletId')
+  async getWalletById(@Param('walletId') walletId: string): Promise<WalletResponseDto> {
+    const wallet = await this.em.findOne(Wallet, { id: walletId });
+
+    if (!wallet) {
+      throw new NotFoundException('WALLET_NOT_FOUND');
+    }
+
+    return {
+      id: wallet.id,
+      playerId: wallet.playerId,
+      balance: wallet.balance.toJSON(),
+      version: wallet.version,
+    };
+  }
+
+  @Get('by-id/:walletId/ledger')
+  async getWalletLedger(
+    @Param('walletId') walletId: string,
+    @Query('cursor') cursor?: string,
+    @Query('limit') limitStr?: string,
+  ) {
+    const wallet = await this.em.findOne(Wallet, { id: walletId });
+
+    if (!wallet) {
+      throw new NotFoundException('WALLET_NOT_FOUND');
+    }
+
+    const limit = Math.min(parseInt(limitStr || '50', 10), 100);
+    const offset = cursor ? parseInt(Buffer.from(cursor, 'base64').toString('utf-8'), 10) : 0;
+
+    const [entries, total] = await this.em.findAndCount(
+      WalletLedgerEntry,
+      { walletId },
+      {
+        orderBy: { createdAt: 'DESC' },
+        limit,
+        offset,
+      },
+    );
+
+    const hasMore = offset + entries.length < total;
+    const nextCursor = hasMore ? Buffer.from((offset + limit).toString()).toString('base64') : null;
+
+    return {
+      walletId,
+      entries: entries.map((entry) => ({
+        id: entry.id,
+        transactionId: entry.transactionId,
+        direction: entry.direction,
+        money: entry.money.toJSON(),
+        balanceBefore: entry.balanceBefore.toJSON(),
+        balanceAfter: entry.balanceAfter.toJSON(),
+        createdAt: entry.createdAt.toISOString(),
+      })),
+      pagination: {
+        limit,
+        total,
+        hasMore,
+        nextCursor,
+      },
+    };
+  }
+
+  @Post('by-id/:walletId/reconciliation')
+  async reconcileWallet(@Param('walletId') walletId: string) {
+    const wallet = await this.em.findOne(Wallet, { id: walletId });
+
+    if (!wallet) {
+      throw new NotFoundException('WALLET_NOT_FOUND');
+    }
+
+    // Get all ledger entries for this wallet
+    const entries = await this.em.find(
+      WalletLedgerEntry,
+      { walletId },
+      { orderBy: { createdAt: 'ASC' } },
+    );
+
+    // Recalculate balance from ledger
+    let calculatedBalance = Money.zero(wallet.currency);
+
+    for (const entry of entries) {
+      if (entry.direction === LedgerDirection.Credit) {
+        calculatedBalance = calculatedBalance.add(entry.money);
+      } else {
+        calculatedBalance = calculatedBalance.subtract(entry.money);
+      }
+    }
+
+    const storedBalance = wallet.balance;
+    const difference = storedBalance.subtract(calculatedBalance);
+    const consistent = difference.isZero();
+
+    return {
+      walletId: wallet.id,
+      storedBalance: storedBalance.toJSON(),
+      calculatedBalance: calculatedBalance.toJSON(),
+      difference: difference.toJSON(),
+      consistent,
+      checkedEntries: entries.length,
+    };
   }
 
   @Get(':playerId/:currency')
