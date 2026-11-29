@@ -30,6 +30,7 @@
     "@aws-sdk/client-sqs": "^3.1179.0",
     "@mikro-orm/cli": "^7.2.13",
     "@mikro-orm/core": "^7.2.13",
+    "@mikro-orm/decorators": "^7.2.13",
     "@mikro-orm/migrations": "^7.2.13",
     "@mikro-orm/nestjs": "^7.1.0",
     "@mikro-orm/postgresql": "^7.2.13",

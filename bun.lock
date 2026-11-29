@@ -8,6 +8,7 @@
         "@aws-sdk/client-sqs": "^3.1179.0",
         "@mikro-orm/cli": "^7.2.13",
         "@mikro-orm/core": "^7.2.13",
+        "@mikro-orm/decorators": "^7.2.13",
         "@mikro-orm/migrations": "^7.2.13",
         "@mikro-orm/nestjs": "^7.1.0",
         "@mikro-orm/postgresql": "^7.2.13",
@@ -83,6 +84,8 @@
     "@mikro-orm/cli": ["@mikro-orm/cli@7.2.13", "", { "dependencies": { "@mikro-orm/core": "7.2.13", "mikro-orm": "7.2.13", "yargs": "18.2.0" }, "bin": { "mikro-orm": "cli.js" } }, "sha512-72+onkDjrZKSydaLJd83R3vnRB/70BWShvRG0rMeS62c/IN+dFfI0ELWxE/FP56vBmGJpmmG4EqCjtXtSzfdaQ=="],
 
     "@mikro-orm/core": ["@mikro-orm/core@7.2.13", "", { "peerDependencies": { "dataloader": "2.2.3" }, "optionalPeers": ["dataloader"] }, "sha512-KvSwvt3sHVh0tmd2cxfXcDdR4zDMKZR4daInDSRftODQAmcH42lkFhsDxrnM6MWAV2lsQgGDB5pRc3vTJNbm+A=="],
+
+    "@mikro-orm/decorators": ["@mikro-orm/decorators@7.2.13", "", { "peerDependencies": { "@mikro-orm/core": "7.2.13", "reflect-metadata": "^0.1.0 || ^0.2.0" }, "optionalPeers": ["reflect-metadata"] }, "sha512-zDpyHO7/S81fUqadom3h8If0LYaSKQkpOslIDZAzvr2e97N2CF1lg0+S+b5/iP86id6nRa1lIYraL/k5KWIkjQ=="],
 
     "@mikro-orm/migrations": ["@mikro-orm/migrations@7.2.13", "", { "dependencies": { "@mikro-orm/sql": "7.2.13" }, "peerDependencies": { "@mikro-orm/core": "7.2.13" } }, "sha512-abY1rC09HtnRN+LGzwgqiWcEUBjpfodEE2m9kHH9yIbrzKbc0urwSkJYW0OhhEdLmJBrRGvpwB4dCETiUpscRg=="],
 
