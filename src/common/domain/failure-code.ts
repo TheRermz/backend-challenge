@@ -20,4 +20,8 @@ export enum FailureCode {
 
   // Idempotency errors
   IDEMPOTENCY_CONFLICT = 'IDEMPOTENCY_CONFLICT',
+
+  // System errors
+  INTERNAL_ERROR = 'INTERNAL_ERROR',
+  INVALID_OPERATION = 'INVALID_OPERATION',
 }
