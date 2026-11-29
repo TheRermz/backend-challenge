@@ -189,6 +189,9 @@ bun install
 # Iniciar infraestrutura
 docker-compose up -d
 
+# Aguardar Keycloak iniciar e configurar (cria realm, client e usuários)
+./scripts/setup-keycloak.sh
+
 # Executar migrations
 bun run migration:up
 
@@ -210,6 +213,10 @@ AWS_ACCESS_KEY_ID=test
 AWS_SECRET_ACCESS_KEY=test
 WAGER_QUEUE_URL=http://localhost:4566/000000000000/wagering-transactions.fifo
 EVENT_QUEUE_URL=http://localhost:4566/000000000000/wagering-events.fifo
+
+KEYCLOAK_URL=http://localhost:8080
+KEYCLOAK_REALM=wagering
+KEYCLOAK_CLIENT_ID=wagering-api
 
 PORT=3000
 ```
@@ -294,6 +301,82 @@ bun test
    - MikroORM gerencia pool de conexões automaticamente
    - Cada worker faz fork do EntityManager para isolamento
 
+## Autenticação
+
+### Implementação com Keycloak
+
+A autenticação foi implementada usando **Keycloak** como Identity Provider externo via protocolo JWT/OIDC.
+
+#### Arquitetura
+
+1. **JwtStrategy**: Valida tokens JWT contra o JWKS do Keycloak
+2. **JwtAuthGuard**: Guard global que protege todos os endpoints
+3. **@Public()**: Decorator para marcar rotas públicas (ex: wallet management)
+4. **@User()**: Decorator para extrair o usuário autenticado do request
+
+#### Fluxo de Autenticação
+
+1. Provider obtém token via OAuth2 Password Grant:
+```bash
+curl -X POST 'http://localhost:8080/realms/wagering/protocol/openid-connect/token' \
+  -d 'grant_type=password' \
+  -d 'client_id=wagering-api' \
+  -d 'client_secret=wagering-secret' \
+  -d 'username=provider-1' \
+  -d 'password=provider1'
+```
+
+2. Token JWT incluído no header Authorization:
+```
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+3. Backend valida token contra JWKS do Keycloak
+
+4. Provider ID extraído do campo `preferred_username` do token
+
+5. Validação de que `providerId` do token corresponde ao `providerId` da request
+
+#### Segurança
+
+- **Validação de Issuer**: Token deve vir do realm correto
+- **Validação de Audience**: Token deve ser para o client `wagering-api`
+- **Algoritmo RS256**: Assinatura assimétrica com chaves públicas via JWKS
+- **Cache de JWKS**: Reduz latência e rate limiting (5 req/min)
+- **Provider Isolation**: Provider só pode criar transações em seu próprio nome
+
+#### Configuração
+
+Realm: `wagering`
+Client ID: `wagering-api`
+Client Secret: `wagering-secret`
+
+Usuários de teste criados:
+- `provider-1` / `provider1`
+- `provider-2` / `provider2`
+- `provider-3` / `provider3`
+
+#### Setup Automático
+
+Execute após `docker-compose up`:
+```bash
+./scripts/setup-keycloak.sh
+```
+
+Este script:
+- Cria realm `wagering`
+- Cria client `wagering-api` com secret
+- Cria 3 usuários providers de teste
+- Exibe exemplo de como obter token
+
+#### Rotas Públicas
+
+As seguintes rotas **NÃO** requerem autenticação:
+- `POST /wallet/open` - Criação de carteira (admin/interno)
+- `GET /wallet/:playerId/:currency` - Consulta de carteira (admin/interno)
+
+Mensagens da fila SQS são tratadas como canal interno confiável e não requerem autenticação JWT, mas o `providerId` da mensagem é validado normalmente nas regras de domínio.
+
 ## Considerações de Segurança
 
 1. **Validação de Input**
@@ -305,9 +388,10 @@ bun test
    - Query builder do MikroORM previne SQL injection
    - Queries parametrizadas em toda parte
 
-3. **Autenticação**
-   - Implementada como no-op conforme requisitos do desafio
-   - Abordagem documentada para implementação em produção
+3. **Autenticação e Autorização**
+   - JWT via Keycloak com validação JWKS
+   - Provider isolation (não pode criar transações de outros providers)
+   - Rotas de wallet públicas (canal admin/interno)
 
 ## Logging & Observabilidade
 

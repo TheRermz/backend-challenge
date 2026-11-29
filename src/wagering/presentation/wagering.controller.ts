@@ -1,4 +1,4 @@
-import { Controller, Post, Body, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, ConflictException, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { ProcessWagerDto, ProcessWagerResponseDto } from './dtos/process-wager.dto';
 import { WagerTransaction } from '../domain/wager-transaction.entity';
@@ -10,6 +10,8 @@ import { MikroOrmWalletRepository } from '../../wallet/infrastructure/mikro-orm-
 import { MikroOrmWalletLedgerEntryRepository } from '../../wallet/infrastructure/mikro-orm-wallet-ledger-entry.repository';
 import { MikroOrmOutboxMessageRepository } from '../../messaging/infrastructure/mikro-orm-outbox-message.repository';
 import { ProcessWagerTransactionUseCase } from '../application/process-wager-transaction.use-case';
+import { User } from '../../auth/user.decorator';
+import { AuthenticatedUser } from '../../auth/jwt.strategy';
 import { createHash } from 'crypto';
 
 @Controller('wager')
@@ -17,10 +19,18 @@ export class WageringController {
   constructor(private readonly em: EntityManager) {}
 
   @Post('process')
-  async processWager(@Body() dto: ProcessWagerDto): Promise<ProcessWagerResponseDto> {
+  async processWager(
+    @Body() dto: ProcessWagerDto,
+    @User() user: AuthenticatedUser,
+  ): Promise<ProcessWagerResponseDto> {
     return this.em.transactional(async (em) => {
       if (dto.kind === WagerTransactionKind.Opening) {
         throw new BadRequestException('OPENING transactions cannot be created via API');
+      }
+
+      // Validate that the authenticated provider matches the request providerId
+      if (user.providerId !== dto.providerId) {
+        throw new ForbiddenException('Provider ID in request does not match authenticated provider');
       }
 
       const payloadHash = createHash('sha256')

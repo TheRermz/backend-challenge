@@ -8,9 +8,11 @@ import { WagerTransactionStatus } from '../../wagering/domain/wager-transaction-
 import { Money } from '../../common/domain/value-objects/money';
 import { WalletLedgerEntry } from '../domain/wallet-ledger-entry.entity';
 import { LedgerDirection } from '../domain/ledger-direction.enum';
+import { Public } from '../../auth/public.decorator';
 import { createHash } from 'crypto';
 
 @Controller('wallet')
+@Public()
 export class WalletController {
   constructor(private readonly em: EntityManager) {}
 
