@@ -21,7 +21,7 @@ ADMIN_TOKEN=$(curl -s -X POST "${KEYCLOAK_URL}/realms/master/protocol/openid-con
   -d "grant_type=password" \
   -d "client_id=admin-cli" | jq -r '.access_token')
 
-if [ "$ADMIN_TOKEN" == "null" ] || [ -z "$ADMIN_TOKEN" ]; then
+if [ "$ADMIN_TOKEN" = "null" ] || [ -z "$ADMIN_TOKEN" ]; then
   echo "❌ Falha ao obter token de admin"
   exit 1
 fi

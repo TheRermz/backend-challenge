@@ -82,7 +82,7 @@ describe('Wallet Operations Integration', () => {
 
     const wallet = Wallet.open({
       playerId: 'player-123',
-      initialBalance: Money.from({ amount: '100.00', currency: 'BRL' });
+      initialBalance: Money.from({ amount: '100.00', currency: 'BRL' }),
     });
 
     em.persist(wallet);

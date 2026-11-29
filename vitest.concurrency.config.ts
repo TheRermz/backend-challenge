@@ -4,7 +4,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['tests/concurrency/**/*.spec.ts'],
+    include: ['test/concurrency/**/*.test.ts'],
     testTimeout: 60000,
+    hookTimeout: 30000,
+    pool: 'forks',
+    reporters: ['verbose'],
   },
 });
