@@ -85,6 +85,12 @@ export class WagerTransaction {
   @Property({ type: 'timestamptz', nullable: true })
   processedAt?: Date;
 
+  @Property({ type: 'decimal', precision: 19, scale: 2, columnType: 'decimal(19,2)', nullable: true })
+  observedBalanceAmount?: string;
+
+  @Property({ type: 'string', length: 3, nullable: true })
+  observedBalanceCurrency?: string;
+
   private constructor() {
     this.id = '';
     this.providerId = '';
@@ -159,6 +165,22 @@ export class WagerTransaction {
       amount: this.moneyAmount,
       currency: this.moneyCurrency,
     });
+  }
+
+  get observedBalance(): Money | undefined {
+    if (!this.observedBalanceAmount || !this.observedBalanceCurrency) {
+      return undefined;
+    }
+    return Money.from({
+      amount: this.observedBalanceAmount,
+      currency: this.observedBalanceCurrency,
+    });
+  }
+
+  setObservedBalance(balance: Money): void {
+    const json = balance.toJSON();
+    this.observedBalanceAmount = json.amount;
+    this.observedBalanceCurrency = json.currency;
   }
 
   markProcessed(referenceTransactionId: string | undefined, at: Date): void {

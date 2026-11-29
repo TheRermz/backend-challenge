@@ -34,18 +34,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
-    console.log('JwtStrategy.validate called with payload:', payload);
     if (!payload.sub) {
       throw new UnauthorizedException('Invalid token: missing subject');
     }
 
     // O providerId vem do username do Keycloak
     // Ex: provider-1, provider-2, etc.
-    const user = {
+    return {
       providerId: payload.preferred_username,
       username: payload.preferred_username,
     };
-    console.log('JwtStrategy.validate returning user:', user);
-    return user;
   }
 }

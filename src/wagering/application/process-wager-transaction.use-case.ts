@@ -140,6 +140,18 @@ export class ProcessWagerTransactionUseCase {
       return;
     }
 
+    // Check if reference has already been reversed by the same operation type
+    const existingReversal = await this.transactionRepo.findProcessedReversalByReference(
+      referenceTransaction.id,
+      transaction.kind,
+    );
+
+    if (existingReversal) {
+      transaction.reject(FailureCode.REFERENCE_ALREADY_REVERSED);
+      await this.transactionRepo.save(transaction);
+      return;
+    }
+
     const wallet = await this.walletRepo.findByIdWithLock(transaction.walletId);
 
     if (!wallet) {

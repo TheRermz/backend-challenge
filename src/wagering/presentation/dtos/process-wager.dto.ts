@@ -51,4 +51,6 @@ export class ProcessWagerResponseDto {
     amount: string;
     currency: string;
   };
+  idempotentReplay?: boolean;
+  failureCode?: string;
 }

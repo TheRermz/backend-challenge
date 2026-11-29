@@ -2,6 +2,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { WagerTransaction } from '../domain/wager-transaction.entity';
 import { WagerTransactionRepository } from '../domain/wager-transaction.repository';
 import { WagerTransactionStatus } from '../domain/wager-transaction-status.enum';
+import { WagerTransactionKind } from '../domain/wager-transaction-kind.enum';
 
 export class MikroOrmWagerTransactionRepository implements WagerTransactionRepository {
   constructor(private readonly em: EntityManager) {}
@@ -35,5 +36,13 @@ export class MikroOrmWagerTransactionRepository implements WagerTransactionRepos
       },
       { limit },
     );
+  }
+
+  async findProcessedReversalByReference(referenceTransactionId: string, kind: WagerTransactionKind): Promise<WagerTransaction | null> {
+    return this.em.findOne(WagerTransaction, {
+      referenceTransactionId,
+      kind,
+      status: WagerTransactionStatus.Processed,
+    });
   }
 }

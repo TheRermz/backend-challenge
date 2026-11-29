@@ -46,12 +46,12 @@ export class WageringController {
           throw new ConflictException('IDEMPOTENCY_CONFLICT');
         }
 
-        const wallet = await em.findOne(Wallet, { playerId: dto.playerId, currency: dto.currency });
-
         return {
           id: existingTx.id,
           status: existingTx.status,
-          balance: wallet ? wallet.balance.toJSON() : undefined,
+          balance: existingTx.observedBalance?.toJSON(),
+          idempotentReplay: true,
+          failureCode: existingTx.failureCode,
         };
       }
 
@@ -99,11 +99,20 @@ export class WageringController {
       await em.flush();
 
       const updatedWallet = await em.findOne(Wallet, { id: wallet.id });
+      const updatedTx = await em.findOne(WagerTransaction, { id: transaction.id });
+
+      // Store observed balance after processing
+      if (updatedWallet && updatedTx) {
+        updatedTx.setObservedBalance(updatedWallet.balance);
+        await em.flush();
+      }
 
       return {
         id: transaction.id,
         status: transaction.status,
         balance: updatedWallet ? updatedWallet.balance.toJSON() : undefined,
+        idempotentReplay: false,
+        failureCode: transaction.failureCode,
       };
     });
   }
