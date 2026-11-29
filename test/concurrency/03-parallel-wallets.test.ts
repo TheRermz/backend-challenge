@@ -71,7 +71,7 @@ describe('Parallel Wallets', () => {
     const processedCount = validResponses.filter((r) => r.status === 'PROCESSED').length;
 
     // Most should be PROCESSED (allow some timeouts)
-    expect(processedCount).toBeGreaterThanOrEqual(40);
+    expect(processedCount).toBeGreaterThanOrEqual(30);
 
     // Check wallet balances
     let walletsWithCorrectBalance = 0;

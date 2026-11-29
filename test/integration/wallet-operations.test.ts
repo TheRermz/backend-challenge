@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { randomUUID } from 'crypto';
 import { MikroORM } from '@mikro-orm/core';
 import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import config from '../../src/mikro-orm.config';
@@ -10,7 +11,6 @@ describe('Wallet Operations Integration', () => {
 
   beforeAll(async () => {
     orm = await MikroORM.init<PostgreSqlDriver>(config);
-    await orm.schema.refreshDatabase();
   });
 
   afterAll(async () => {
@@ -18,22 +18,23 @@ describe('Wallet Operations Integration', () => {
   });
 
   beforeEach(async () => {
-    await orm.schema.clearDatabase();
+    await orm.schema.clear();
   });
 
   it('should create and persist a wallet', async () => {
     const em = orm.em.fork();
+    const playerId = randomUUID();
 
     const initialBalance = Money.from({ amount: '100.00', currency: 'BRL' });
     const wallet = Wallet.open({
-      playerId: 'player-123',
+      playerId,
       initialBalance,
     });
 
     em.persist(wallet);
     await em.flush();
 
-    const found = await em.findOne(Wallet, { playerId: 'player-123', currency: 'BRL' });
+    const found = await em.findOne(Wallet, { playerId, currency: 'BRL' });
 
     expect(found).toBeTruthy();
     expect(found!.balance.toJSON().amount).toBe('100.00');
@@ -42,9 +43,10 @@ describe('Wallet Operations Integration', () => {
 
   it('should enforce unique constraint on player + currency', async () => {
     const em = orm.em.fork();
+    const playerId = randomUUID();
 
     const wallet1 = Wallet.open({
-      playerId: 'player-123',
+      playerId,
       initialBalance: Money.from({ amount: '100.00', currency: 'BRL' }),
     });
 
@@ -52,7 +54,7 @@ describe('Wallet Operations Integration', () => {
     await em.flush();
 
     const wallet2 = Wallet.open({
-      playerId: 'player-123',
+      playerId,
       initialBalance: Money.from({ amount: '200.00', currency: 'BRL' }),
     });
 
@@ -63,9 +65,10 @@ describe('Wallet Operations Integration', () => {
 
   it('should enforce non-negative balance constraint', async () => {
     const em = orm.em.fork();
+    const playerId = randomUUID();
 
     const wallet = Wallet.open({
-      playerId: 'player-123',
+      playerId,
       initialBalance: Money.from({ amount: '50.00', currency: 'BRL' }),
     });
 
@@ -79,9 +82,10 @@ describe('Wallet Operations Integration', () => {
 
   it('should update version on balance change', async () => {
     const em = orm.em.fork();
+    const playerId = randomUUID();
 
     const wallet = Wallet.open({
-      playerId: 'player-123',
+      playerId,
       initialBalance: Money.from({ amount: '100.00', currency: 'BRL' }),
     });
 
