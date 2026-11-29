@@ -1,7 +1,9 @@
-import { Entity, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
+import { Entity, PrimaryKey, Property, Check, Index } from '@mikro-orm/decorators/legacy';
 import { v7 as uuidv7 } from 'uuid';
 
 @Entity({ tableName: 'outbox_messages' })
+@Check({ expression: 'attempts >= 0' })
+@Index({ name: 'idx_outbox_pending', properties: ['nextAttemptAt'], options: { where: 'published_at IS NULL' } })
 export class OutboxMessage {
   @PrimaryKey({ type: 'uuid' })
   id: string;
@@ -15,19 +17,19 @@ export class OutboxMessage {
   @Property({ type: 'jsonb' })
   payload: Record<string, unknown>;
 
-  @Property()
+  @Property({ type: 'timestamptz' })
   occurredAt: Date;
 
   @Property({ type: 'integer', default: 0 })
   attempts: number = 0;
 
-  @Property({ nullable: true })
+  @Property({ type: 'timestamptz', nullable: true })
   nextAttemptAt?: Date;
 
-  @Property({ nullable: true })
+  @Property({ type: 'timestamptz', nullable: true })
   publishedAt?: Date;
 
-  @Property()
+  @Property({ type: 'timestamptz' })
   createdAt: Date = new Date();
 
   private constructor() {

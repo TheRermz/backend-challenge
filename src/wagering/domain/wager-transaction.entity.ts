@@ -1,60 +1,70 @@
-import { Entity, PrimaryKey, Property, Unique } from '@mikro-orm/decorators/legacy';
+import { Entity, PrimaryKey, Property, Unique, Check, Index, ManyToOne } from '@mikro-orm/decorators/legacy';
 import { Money, MoneyProps } from '../../common/domain/value-objects/money';
 import { WagerTransactionKind } from './wager-transaction-kind.enum';
 import { WagerTransactionStatus } from './wager-transaction-status.enum';
 import { FailureCode } from '../../common/domain/failure-code';
 import { LedgerDirection } from '../../wallet/domain/ledger-direction.enum';
+import { Wallet } from '../../wallet/domain/wallet.entity';
 import { v7 as uuidv7 } from 'uuid';
 
 @Entity({ tableName: 'wager_transactions' })
+@Unique({ name: 'wager_provider_external_unique', properties: ['providerId', 'externalTransactionId'] })
+@Check({ name: 'wager_kind_check', expression: `kind in ('OPENING', 'BET', 'WIN', 'LOSS', 'REFUND', 'ROLLBACK')` })
+@Check({ name: 'wager_status_check', expression: `status in ('PENDING', 'PENDING_REFERENCE', 'PROCESSED', 'REJECTED', 'FAILED')` })
+@Check({ name: 'wager_retry_check', expression: 'retry_count >= 0' })
+@Index({ name: 'idx_wager_pending_reference', properties: ['nextRetryAt'], options: { where: `status = 'PENDING_REFERENCE'` } })
+@Index({ name: 'idx_wager_provider_reference', properties: ['providerId', 'referenceExternalTransactionId'] })
 export class WagerTransaction {
   @PrimaryKey({ type: 'uuid' })
-  id: string;
+  id!: string;
 
   @Property({ length: 100 })
-  providerId: string;
+  providerId!: string;
 
   @Property({ length: 255 })
-  externalTransactionId: string;
+  externalTransactionId!: string;
 
   @Property({ length: 500 })
   @Unique()
-  idempotencyKey: string;
+  idempotencyKey!: string;
 
   @Property({ length: 64 })
-  payloadHash: string;
+  payloadHash!: string;
+
+  @ManyToOne(() => Wallet, { mapToPk: true, fieldName: 'wallet_id' })
+  @Index()
+  walletId!: string;
 
   @Property({ type: 'uuid' })
-  walletId: string;
-
-  @Property({ type: 'uuid' })
-  playerId: string;
+  @Index()
+  playerId!: string;
 
   @Property({ length: 255 })
-  roundId: string;
+  roundId!: string;
 
   @Property({ length: 255 })
-  gameId: string;
+  gameId!: string;
 
   @Property({ length: 20 })
-  kind: WagerTransactionKind;
+  kind!: WagerTransactionKind;
 
   @Property({ type: 'decimal', precision: 19, scale: 2, columnType: 'decimal(19,2)' })
-  moneyAmount: string;
+  moneyAmount!: string;
 
   @Property({ length: 3 })
-  moneyCurrency: string;
+  moneyCurrency!: string;
 
-  @Property({ length: 255, nullable: true })
+  @Property({ type: 'string', length: 255, nullable: true })
   referenceExternalTransactionId?: string;
 
   @Property({ type: 'uuid', nullable: true })
   referenceTransactionId?: string;
 
-  @Property({ length: 20 })
-  status: WagerTransactionStatus;
+  @Property({ type: 'string', length: 20 })
+  @Index()
+  status!: WagerTransactionStatus;
 
-  @Property({ length: 50, nullable: true })
+  @Property({ type: 'string', length: 50, nullable: true })
   failureCode?: FailureCode;
 
   @Property({ type: 'uuid', nullable: true })
@@ -63,16 +73,16 @@ export class WagerTransaction {
   @Property({ type: 'uuid', nullable: true })
   rolledBackByTransactionId?: string;
 
-  @Property({ type: 'integer', default: 0 })
+  @Property({ type: 'integer' })
   retryCount: number = 0;
 
   @Property({ type: 'timestamptz', nullable: true })
   nextRetryAt?: Date;
 
-  @Property()
+  @Property({ type: 'timestamptz' })
   createdAt: Date = new Date();
 
-  @Property({ nullable: true })
+  @Property({ type: 'timestamptz', nullable: true })
   processedAt?: Date;
 
   private constructor() {

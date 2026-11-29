@@ -1,14 +1,18 @@
-import { Entity, PrimaryKey, Property, Unique } from '@mikro-orm/decorators/legacy';
+import { Entity, PrimaryKey, Property, Unique, Check, Index, ManyToOne } from '@mikro-orm/decorators/legacy';
 import { Money, MoneyProps } from '../../common/domain/value-objects/money';
 import { LedgerDirection } from './ledger-direction.enum';
+import { Wallet } from './wallet.entity';
 import { v7 as uuidv7 } from 'uuid';
 
 @Entity({ tableName: 'wallet_ledger_entries' })
+@Check({ expression: `direction in ('CREDIT', 'DEBIT')` })
+@Index({ properties: ['walletId', 'createdAt'] })
 export class WalletLedgerEntry {
   @PrimaryKey({ type: 'uuid' })
   readonly id: string;
 
-  @Property({ type: 'uuid' })
+  @ManyToOne(() => Wallet, { mapToPk: true, fieldName: 'wallet_id' })
+  @Index()
   readonly walletId: string;
 
   @Property({ type: 'uuid' })
@@ -36,7 +40,7 @@ export class WalletLedgerEntry {
   @Property({ length: 3 })
   readonly balanceAfterCurrency: string;
 
-  @Property()
+  @Property({ type: 'timestamptz' })
   readonly createdAt: Date;
 
   private constructor() {

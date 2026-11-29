@@ -1,13 +1,15 @@
-import { Entity, PrimaryKey, Property, Unique } from '@mikro-orm/decorators/legacy';
+import { Entity, PrimaryKey, Property, Unique, Check, Index } from '@mikro-orm/decorators/legacy';
 import { Money, MoneyProps } from '../../common/domain/value-objects/money';
 import { v7 as uuidv7 } from 'uuid';
 
 @Entity({ tableName: 'wallets' })
 @Unique({ properties: ['playerId', 'currency'] })
+@Check({ expression: 'balance_amount >= 0' })
 export class Wallet {
   @PrimaryKey({ type: 'uuid' })
   id: string;
 
+  @Index()
   @Property({ type: 'uuid' })
   playerId: string;
 
@@ -20,10 +22,10 @@ export class Wallet {
   @Property({ version: true })
   version: number = 1;
 
-  @Property()
+  @Property({ type: 'timestamptz' })
   createdAt: Date = new Date();
 
-  @Property({ onUpdate: () => new Date() })
+  @Property({ type: 'timestamptz', onUpdate: () => new Date() })
   updatedAt: Date = new Date();
 
   private constructor() {

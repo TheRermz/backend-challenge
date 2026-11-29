@@ -1,6 +1,7 @@
-import { Entity, Property } from '@mikro-orm/decorators/legacy';
+import { Entity, Property, Index } from '@mikro-orm/decorators/legacy';
 
 @Entity({ tableName: 'inbox_messages' })
+@Index({ name: 'idx_inbox_unprocessed', properties: ['consumerName', 'receivedAt'], options: { where: 'processed_at IS NULL' } })
 export class InboxMessage {
   @Property({ length: 255, primary: true })
   messageId: string;
@@ -11,10 +12,10 @@ export class InboxMessage {
   @Property({ length: 64 })
   payloadHash: string;
 
-  @Property()
+  @Property({ type: 'timestamptz' })
   receivedAt: Date = new Date();
 
-  @Property({ nullable: true })
+  @Property({ type: 'timestamptz', nullable: true })
   processedAt?: Date;
 
   private constructor() {
