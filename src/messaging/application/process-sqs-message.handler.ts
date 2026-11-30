@@ -18,7 +18,7 @@ export interface WagerMessagePayload {
   gameId: string;
   playerId: string;
   kind: WagerTransactionKind;
-  amount: number;
+  amount: string;
   currency: string;
   referenceExternalTransactionId?: string;
 }
@@ -89,7 +89,7 @@ export class ProcessSqsMessageHandler {
         }
 
         const money = Money.from({
-          amount: payload.amount.toFixed(2),
+          amount: payload.amount,
           currency: payload.currency,
         });
 

@@ -30,7 +30,7 @@ describe('Race Condition: Insufficient Balance', () => {
     const walletResp = await fetch(`${BASE_URL}/wallet/open`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ playerId, initialAmount: 100, currency: 'BRL' }),
+      body: JSON.stringify({ playerId, initialAmount: '100.00', currency: 'BRL' }),
     });
     walletId = (await walletResp.json()).id;
   });
@@ -53,7 +53,7 @@ describe('Race Condition: Insufficient Balance', () => {
           gameId: 'slots',
           playerId,
           kind: 'BET',
-          amount: 80,
+          amount: '80.00',
           currency: 'BRL',
         }),
       }).then((r) => r.json()),
@@ -70,7 +70,7 @@ describe('Race Condition: Insufficient Balance', () => {
           gameId: 'slots',
           playerId,
           kind: 'BET',
-          amount: 80,
+          amount: '80.00',
           currency: 'BRL',
         }),
       }).then((r) => r.json()),

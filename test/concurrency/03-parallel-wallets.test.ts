@@ -32,7 +32,7 @@ describe('Parallel Wallets', () => {
         const resp = await fetch(`${BASE_URL}/wallet/open`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ playerId, initialAmount: 1000, currency: 'BRL' }),
+          body: JSON.stringify({ playerId, initialAmount: '1000.00', currency: 'BRL' }),
         });
         const data = await resp.json();
         return { playerId, walletId: data.id };
@@ -56,7 +56,7 @@ describe('Parallel Wallets', () => {
             gameId: 'slots',
             playerId: wallet.playerId,
             kind: 'BET',
-            amount: 50,
+            amount: '50.00',
             currency: 'BRL',
           }),
         }).then((r) => r.json()),

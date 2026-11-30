@@ -29,7 +29,7 @@ export class WalletController {
       }
 
       const initialBalance = Money.from({
-        amount: dto.initialAmount.toFixed(2),
+        amount: dto.initialAmount,
         currency: dto.currency,
       });
 
@@ -41,7 +41,7 @@ export class WalletController {
       em.persist(wallet);
       await em.flush();
 
-      if (dto.initialAmount > 0) {
+      if (initialBalance.isPositive()) {
         const openingTxId = randomUUID();
         const payloadHash = createHash('sha256')
           .update(JSON.stringify({ walletId: wallet.id, initialAmount: dto.initialAmount }))

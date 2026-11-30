@@ -30,7 +30,7 @@ describe('Concurrent Reversals', () => {
     const walletResp = await fetch(`${BASE_URL}/wallet/open`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ playerId, initialAmount: 1000, currency: 'BRL' }),
+      body: JSON.stringify({ playerId, initialAmount: '1000.00', currency: 'BRL' }),
     });
     walletId = (await walletResp.json()).id;
   });
@@ -52,7 +52,7 @@ describe('Concurrent Reversals', () => {
         gameId: 'slots',
         playerId,
         kind: 'BET',
-        amount: 100,
+        amount: '100.00',
         currency: 'BRL',
       }),
     });
@@ -76,7 +76,7 @@ describe('Concurrent Reversals', () => {
           gameId: 'slots',
           playerId,
           kind: 'REFUND',
-          amount: 100,
+          amount: '100.00',
           currency: 'BRL',
           referenceExternalTransactionId: betId,
         }),

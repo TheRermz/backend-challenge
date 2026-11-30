@@ -1,13 +1,13 @@
-import { IsString, IsNotEmpty, IsNumber, Min, Length, Matches } from 'class-validator';
+import { IsString, IsNotEmpty, Length, Matches } from 'class-validator';
 
 export class OpenWalletDto {
   @IsString()
   @IsNotEmpty()
   playerId!: string;
 
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  initialAmount!: number;
+  @IsString()
+  @Matches(/^\d+(\.\d{1,2})?$/, { message: 'initialAmount must be a decimal string (e.g. "100.00")' })
+  initialAmount!: string;
 
   @IsString()
   @Length(3, 3)

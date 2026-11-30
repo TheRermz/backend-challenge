@@ -62,7 +62,7 @@ export class WageringController {
       }
 
       const money = Money.from({
-        amount: dto.amount.toFixed(2),
+        amount: dto.amount,
         currency: dto.currency,
       });
 

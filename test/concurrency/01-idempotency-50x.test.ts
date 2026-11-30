@@ -33,7 +33,7 @@ describe('Idempotency: 50x Same Bet', () => {
     const walletResp = await fetch(`${BASE_URL}/wallet/open`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ playerId, initialAmount: 1000, currency: 'BRL' }),
+      body: JSON.stringify({ playerId, initialAmount: '1000.00', currency: 'BRL' }),
     });
     walletId = (await walletResp.json()).id;
   });
@@ -55,7 +55,7 @@ describe('Idempotency: 50x Same Bet', () => {
           gameId: 'slots',
           playerId,
           kind: 'BET',
-          amount: 50,
+          amount: '50.00',
           currency: 'BRL',
         }),
       }).then((r) => r.json()),

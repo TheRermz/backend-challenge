@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsEnum, IsNumber, Min, IsOptional, Length, Matches } from 'class-validator';
+import { IsString, IsNotEmpty, IsEnum, IsOptional, Length, Matches } from 'class-validator';
 import { WagerTransactionKind } from '../../domain/wager-transaction-kind.enum';
 
 export class ProcessWagerDto {
@@ -29,9 +29,9 @@ export class ProcessWagerDto {
   @IsEnum(WagerTransactionKind)
   kind!: WagerTransactionKind;
 
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  amount!: number;
+  @IsString()
+  @Matches(/^\d+(\.\d{1,2})?$/, { message: 'amount must be a decimal string (e.g. "25.00")' })
+  amount!: string;
 
   @IsString()
   @Length(3, 3)
